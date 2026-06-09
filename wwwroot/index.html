@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Stations</title>
+</head>
+<body>
+
+<h1>Weather Stations</h1>
+<a href="/charts.html">charts</a>
+
+<div id="stations"></div>
+
+<script>
+
+function timeAgo(isoString) {
+    const seconds = Math.floor((Date.now() - new Date(isoString)) / 1000);
+    if (seconds < 60) return `${seconds}s ago`;
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+    return `${Math.floor(seconds / 86400)}d ago`;
+}
+async function loadStations() {
+
+    const response =
+        await fetch('/api/weather/stations');
+
+    const stations =
+        await response.json();
+
+    const container =
+        document.getElementById('stations');
+
+    container.innerHTML = '';
+
+    stations.forEach(s => {
+
+        container.innerHTML += `
+            <div>
+                ${s.isActive ? 'active' : 'inactive'}
+                <strong>${s.name}</strong>
+                (${s.location})
+                <br>
+                Last seen:
+                ${timeAgo(s.lastSeen)}
+            </div>
+            <hr>
+        `;
+    });
+}
+
+loadStations();
+
+setInterval(loadStations, 5000);
+</script>
+
+</body>
+</html>
